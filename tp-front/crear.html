@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP Integrador front</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="js/main.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/sakura.css/css/sakura-vader.css" type="text/css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <a href="index.html">
+                    <li>Ver</li>
+                </a>
+                <a href="consultar.html">
+                    <li>Consultar id</li>
+                </a>
+                <a href="crear.html">
+                    <li>Crear</li>
+                </a>
+                <a href="modificar.html">
+                    <li>Modificar</li>
+                </a>
+                <a href="eliminar.html">
+                    <li>Eliminar</li>
+                </a>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h1> Crear producto</h1>
+        <hr>
+        <form id="altaProduct-from">
+            <label for="nameProduct">Nombre</label>
+            <input type="text" name="nameProduct" id="nameProduct">
+            <label for="imageProduct">Imagen</label>
+            <input type="text" name="imageProduct" id="imageProduct">
+            <label for="typeProd"> categoria</label>
+            <select name="type" id="typeProd">
+                <option value="LP">LP</option>
+                <option value="CD">CD</option>
+            </select>
+            <label for="priceProduct">Precio</label>
+            <input type="number" name="priceProduct" id="priceProduct">
+            <br>
+            <input type="submit" value="Crear">
+        </form>
+        <div id="contenedor-productos"></div>
+    </main>
+    <script>
+        let contenedorProductos = document.getElementById('contenedor-productos');
+        let altaProduct = document.getElementById('altaProduct-from');
+        let url = 'http://localhost:3000/api/products/';
+        altaProduct.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            console.log('formulario enviado');
+            let fromData = new FormData(ecvent.target);
+            let data = Object.fromEntries(fromData.entries());
+            console.log(data);
+            try {
+                let response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                console.log(response);
+                let result= await response.json();
+                
+                if (response.ok) {
+                    
+                    console.log(result.message);
+                    alert(`Producto creado con exito con id: ${result.productId}`);
+                } else {
+                    console.error(respuesta.message);
+                    mostrarError(respuesta.message)
+                }
+            }catch (error) {
+                console.error("Error al enviar los datos: ", error);
+                alert("Error al enviar los datos");
+            }
+        });
+    </script>
+</body>
+</html>

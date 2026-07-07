@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP Integrador front</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="js/main.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/sakura.css/css/sakura-vader.css" type="text/css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <a href="index.html">
+                    <li>Ver</li>
+                </a>
+                <a href="consultar.html">
+                    <li>Consultar id</li>
+                </a>
+                <a href="crear.html">
+                    <li>Crear</li>
+                </a>
+                <a href="modificar.html">
+                    <li>Modificar</li>
+                </a>
+                <a href="eliminar.html">
+                    <li>Eliminar</li>
+                </a>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h1> consultar producto por id</h1>
+        <hr>
+        <form id="getProduct-from">
+            <label for="id">Id del producto</label>
+            <input type="number" name="id" id="id">
+            <input type="submit" value="Consultar">
+        </form>
+        <div id="contenedor-productos">
+            <ul id="lista-productos"></ul>
+        </div>
+    </main>
+
+    <script>
+        let getProduct = document.getElementById('getProduct-from');
+        let listaProductos = document.getElementById('lista-productos');
+        let url = 'http://localhost:3000/api/products/';
+
+        getProduct.addEventListener('submit', async (e) => {
+        event.preventDefault();
+        console.log('formulario enviado');
+        console.log(event.target.id.value);
+        let fromData = new FormData(e.target);
+        let data = Object.fromEntries(fromData);
+        console.log(data);
+        let response = await fetch(url + data.id);
+        let idProd = data.idProd;
+        console.log(idProd);
+        try {
+            let respuesta = await fetch('http://localhost:3000/api/products/${idProd}');
+            console.log(respuesta);
+            let datos = await respuesta.json();
+            console.log(datos);
+            if (respuesta.ok) {
+                console.log(datos.payload);
+                console.log(datos.payload[0]);
+                let productos = datos.payload [0];
+                mostrarProductos(productos);
+            } else {
+                console.error(datos.message);
+                mostrarError(datos.message)
+            }
+        }catch (error) {
+            console.error(error);
+        }
+        });
+
+        function mostrarProductos(productos) {
+           console.table(productos);
+           let htmlProductos = '';
+           htmlProductos += `
+            <li class="li-producto">
+                <img src="${productos.imagen}" alt="${productos.nombre}">
+                <p>Id: ${productos.id}/ Nombre: ${productos.nombre} / <strong>${productos.precio}</strong></p>
+               
+            </li>
+            `;
+            listaProductos.innerHTML = htmlProductos;
+        }
+        function mostrarError(mensaje) {
+              let htmlError = `
+                <li class="mensaje-error">
+                    <p>
+                        <strong>Error:</strong>
+                        <span>${error}</span>
+                    </p>
+                </li>
+            `;
+
+            listaProductos.innerHTML = htmlError; 
+      
+        }
+        
+    </script>
+</body>
+</html>
